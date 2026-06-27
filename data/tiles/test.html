@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Cartograph Phase 0 — PMTiles test</title>
+  <script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
+  <link href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/pmtiles@3/dist/pmtiles.js"></script>
+  <style>
+    body { margin: 0; }
+    #map { position: absolute; top: 0; bottom: 0; width: 100%; background: #0b1d3a; }
+  </style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+  const protocol = new pmtiles.Protocol();
+  maplibregl.addProtocol("pmtiles", protocol.tile);
+
+  const map = new maplibregl.Map({
+    container: "map",
+    style: {
+      version: 8,
+      sources: {
+        admin0: { type: "vector", url: "pmtiles://./natural_earth_admin0.pmtiles" },
+        coastline: { type: "vector", url: "pmtiles://./natural_earth_coastline.pmtiles" },
+        rivers: { type: "vector", url: "pmtiles://./natural_earth_rivers.pmtiles" },
+      },
+      layers: [
+        { id: "bg", type: "background", paint: { "background-color": "#0b1d3a" } },
+        {
+          id: "admin0-fill",
+          type: "fill",
+          source: "admin0",
+          "source-layer": "natural_earth_admin0",
+          paint: { "fill-color": "#1f3a5f", "fill-outline-color": "#3d5a80" },
+        },
+        {
+          id: "coastline-line",
+          type: "line",
+          source: "coastline",
+          "source-layer": "natural_earth_coastline",
+          paint: { "line-color": "#98c1d9", "line-width": 0.6 },
+        },
+        {
+          id: "rivers-line",
+          type: "line",
+          source: "rivers",
+          "source-layer": "natural_earth_rivers",
+          paint: { "line-color": "#4fb6e8", "line-width": 0.8 },
+        },
+      ],
+    },
+    center: [78, 22],
+    zoom: 3,
+  });
+
+  // Some embedded preview surfaces lay out the container after MapLibre reads
+  // its initial size, leaving the canvas sized 0x0 until something forces a
+  // resize/repaint. Nudge it once load fires and once more shortly after.
+  map.on("load", () => {
+    map.resize();
+    requestAnimationFrame(() => map.triggerRepaint());
+  });
+  window.addEventListener("resize", () => map.resize());
+  setTimeout(() => {
+    map.resize();
+    map.triggerRepaint();
+  }, 300);
+</script>
+</body>
+</html>
